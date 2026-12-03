@@ -2133,8 +2133,7 @@ def handle_tnal(d, sip):
                  sip, frame_seq, state['got'], total, max(0, written - previous))
 
     if state['got'] >= total:
-        # 只在内存中标记预览帧接收完成，不再写入 preview_*.jpg 文件。
-        logger.info('[Preview] %s 预览帧接收完成（不保存到磁盘）', sip)
+        logger.info('[Preview] %s 预览帧接收完成', sip)
         completed_preview_frames[sip] = frame_seq
         del previews[sip]
 

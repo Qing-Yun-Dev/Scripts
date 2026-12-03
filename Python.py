@@ -2133,38 +2133,8 @@ def handle_tnal(d, sip):
                  sip, frame_seq, state['got'], total, max(0, written - previous))
 
     if state['got'] >= total:
-        idx = 0
-        while True:
-            fn = os.path.join(LOG_DIR, f'preview_{sip.replace(".", "_")}_{idx}.jpg')
-            if not os.path.exists(fn):
-                break
-            idx += 1
-        try:
-            with open(fn, 'wb') as f:
-                f.write(state['buf'])
-            logger.info('[Preview] 已保存原图 %s (%d bytes)', fn, total)
-        except Exception as e:
-            logger.error('[Preview] 保存原图 %s 失败：%s', fn, e, exc_info=True)
-            return
-
-        # 极域学生端 JPEG 是 bottom-up DIB + 仅色度反相（Cb/Cr 反相，Y 不变）。
-        try:
-            fixed_fn = fn.replace('.jpg', '_fixed.jpg')
-            img = Image.open(io.BytesIO(state['buf']))
-            if img.mode != 'RGB':
-                img = img.convert('RGB')
-            img = img.transpose(Image.FLIP_TOP_BOTTOM)
-            ycbcr = img.convert('YCbCr')
-            y, cb, cr = ycbcr.split()
-            cb = ImageOps.invert(cb)
-            cr = ImageOps.invert(cr)
-            img = Image.merge('YCbCr', (y, cb, cr)).convert('RGB')
-            img.save(fixed_fn, 'JPEG', quality=95)
-            logger.info('[Preview] 已保存修复图 %s', fixed_fn)
-        except Exception as e:
-            logger.error('[Preview] 修复图保存失败：%s', e, exc_info=True)
-
-        logger.info('[Preview] %s 接收完成', sip)
+        # 只在内存中标记预览帧接收完成，不再写入 preview_*.jpg 文件。
+        logger.info('[Preview] %s 预览帧接收完成（不保存到磁盘）', sip)
         completed_preview_frames[sip] = frame_seq
         del previews[sip]
 

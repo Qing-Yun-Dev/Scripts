@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 import io
 import subprocess
 
-LOG_DIR = os.path.join(os.path.expanduser('~'), 'Pictures')
+LOG_DIR = os.path.join(os.path.expanduser('~'), 'Desktop')
 LOG_PATH = os.path.join(LOG_DIR, 'teacher_sim.log')
 
 # 默认文件日志级别：INFO 已足够，DEBUG 太占空间。
